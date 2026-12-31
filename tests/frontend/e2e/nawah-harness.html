@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>NAWAH bridge harness</title></head>
+<body style="margin:0;overflow:hidden">
+<!-- The chat app only relays /nawah commands when it runs inside a trusted
+     parent frame. This harness is that parent: it answers with a real
+     postMessage result, optionally delayed, so the app's real bridge code runs. -->
+<iframe id="app" src="/index.html?demo=1" style="border:0;width:100vw;height:100vh;display:block"></iframe>
+<script>
+  window.__nawah = { requests: [], replies: [], delayMs: 0 };
+  window.addEventListener("message", function (event) {
+    var data = event.data || {};
+    if (data.channel !== "mexo-nawah-v1" || data.type !== "request") return;
+    window.__nawah.requests.push({ action: data.action, requestId: data.requestId, delayMs: window.__nawah.delayMs });
+    var frame = document.getElementById("app");
+    var reply = {
+      channel: "mexo-nawah-v1",
+      type: "result",
+      requestId: data.requestId,
+      ok: true,
+      result: { engine: "nawah", action: data.action, pieces: 42, status: "ready" }
+    };
+    setTimeout(function () {
+      window.__nawah.replies.push({ requestId: data.requestId, at: Date.now() });
+      frame.contentWindow.postMessage(reply, location.origin);
+    }, window.__nawah.delayMs);
+  });
+</script>
+</body>
+</html>

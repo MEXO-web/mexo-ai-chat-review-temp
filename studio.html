@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d15">
+<meta name="description" content="MEXO AI Studio — واجهة الشات مع محرك NAWAH في مساحة عمل واحدة.">
+<title>MEXO AI Studio — الشات ومحرك NAWAH</title>
+<style>
+:root{color-scheme:dark;--bg:#090d15;--panel:#111927;--line:#263448;--muted:#9aabc0;--text:#edf4fc;--accent:#68d5c3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border-bottom:1px solid var(--line);background:#0d1420}
+h1{font-size:18px;margin:0}p{margin:3px 0;color:var(--muted);font-size:12px}
+main{height:calc(100dvh - 70px);display:grid;grid-template-columns:minmax(320px,42%) 1fr;gap:10px;padding:10px}
+.panel{min-width:0;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.panel-head{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.panel-head strong{font-size:13px}.panel-head small{color:var(--muted)}
+iframe{border:0;width:100%;height:100%;background:#0b1018;flex:1}
+.engine-url{display:flex;gap:6px;min-width:min(100%,420px);flex:1}
+input,button{font:inherit;border:1px solid var(--line);border-radius:8px;background:#0b1220;color:var(--text);padding:7px 9px}
+input{min-width:0;flex:1;font-size:12px}button{cursor:pointer;background:#173b42;border-color:#2b6264;font-size:12px;white-space:nowrap}
+#bridgeStatus{font-size:12px;color:var(--muted);padding:7px 12px;border-top:1px solid var(--line)}
+#bridgeStatus.ok{color:var(--accent)}#bridgeStatus.bad{color:#ffb2a7}
+@media(max-width:850px){main{height:auto;min-height:calc(100dvh - 70px);grid-template-columns:1fr;grid-template-rows:minmax(560px,65dvh) minmax(460px,70dvh)}header{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>MEXO AI Studio</h1><p>الشات ومحرك NAWAH في مساحة عمل واحدة — أوامر الفحص للقراءة فقط في هذه المرحلة.</p></div>
+  <div style="font-size:12px;color:var(--muted)">بدون مفاتيح تشفير · اتصال iframe عبر postMessage</div>
+</header>
+<main>
+  <section class="panel" aria-label="MEXO AI Chat">
+    <div class="panel-head"><strong>محادثة MEXO AI</strong><small>اكتب /nawah status أو /nawah stats أو /nawah pieces</small></div>
+    <iframe id="chatFrame" src="/" title="MEXO AI Chat" allow="microphone"></iframe>
+  </section>
+  <section class="panel" aria-label="NAWAH engine">
+    <div class="panel-head">
+      <strong>محرك NAWAH</strong>
+      <div class="engine-url">
+        <input id="engineUrl" aria-label="رابط نسخة NAWAH المنشورة" spellcheck="false">
+        <button id="loadEngine" type="button">فتح المحرك</button>
+      </div>
+    </div>
+    <iframe id="engineFrame" title="NAWAH Engine" allow="fullscreen"></iframe>
+    <div id="bridgeStatus">جاري انتظار اتصال المحرك…</div>
+  </section>
+</main>
+<script>
+(() => {
+  "use strict";
+  const chatFrame = document.getElementById("chatFrame");
+  const engineFrame = document.getElementById("engineFrame");
+  const engineUrl = document.getElementById("engineUrl");
+  const status = document.getElementById("bridgeStatus");
+  const allowed = new Set(["status", "stats", "pieces", "catalogue"]);
+  const pending = new Map();
+  let engineOrigin = "";
+
+  const initial = new URLSearchParams(location.search).get("engine")
+    || "https://mexo-web.github.io/isla-web/nawah/";
+  engineUrl.value = initial;
+
+  function setStatus(message, kind) {
+    status.textContent = message;
+    status.className = kind || "";
+  }
+
+  function loadEngine() {
+    let url;
+    try { url = new URL(engineUrl.value.trim()); }
+    catch { setStatus("رابط المحرك غير صالح.", "bad"); return; }
+    if (url.protocol !== "https:") {
+      setStatus("لأمان الاتصال، رابط المحرك لازم يبدأ بـ HTTPS.", "bad");
+      return;
+    }
+    engineOrigin = url.origin;
+    engineFrame.src = url.href;
+    setStatus("تم تحميل إطار المحرك. بنختبر قناة الاتصال عند أول أمر من الشات…");
+  }
+
+  document.getElementById("loadEngine").addEventListener("click", loadEngine);
+  engineFrame.addEventListener("load", () => setStatus("صفحة المحرك اتحملت؛ جرّب /nawah status من الشات."));
+  loadEngine();
+
+  window.addEventListener("message", (event) => {
+    // Requests are accepted only from the embedded MEXO chat frame.
+    if (event.origin === location.origin && event.source === chatFrame.contentWindow) {
+      const data = event.data;
+      if (!data || data.channel !== "mexo-nawah-v1" || data.type !== "request" ||
+          typeof data.requestId !== "string" || !allowed.has(data.action)) return;
+      if (!engineOrigin || !engineFrame.contentWindow) {
+        chatFrame.contentWindow.postMessage({
+          channel:"mexo-nawah-v1", type:"result", requestId:data.requestId,
+          ok:false, error:"لم يتم تحميل رابط محرك NAWAH."
+        }, location.origin);
+        return;
+      }
+      pending.set(data.requestId, Date.now());
+      engineFrame.contentWindow.postMessage(data, engineOrigin);
+      setStatus("تم إرسال طلب الفحص إلى NAWAH…");
+      setTimeout(() => {
+        if (!pending.has(data.requestId)) return;
+        pending.delete(data.requestId);
+        chatFrame.contentWindow.postMessage({
+          channel:"mexo-nawah-v1", type:"result", requestId:data.requestId,
+          ok:false, error:"المحرك لم يرد. تأكد أن النسخة المنشورة تحتوي جسر MEXO."
+        }, location.origin);
+        setStatus("لم يصل رد من المحرك. قد تكون النسخة المنشورة أقدم من كود الجسر.", "bad");
+      }, 16000);
+      return;
+    }
+
+    // A reply is trusted only from the currently selected engine frame.
+    if (engineOrigin && event.origin === engineOrigin && event.source === engineFrame.contentWindow) {
+      const data = event.data;
+      if (!data || data.channel !== "mexo-nawah-v1" || data.type !== "result" ||
+          typeof data.requestId !== "string" || !pending.has(data.requestId)) return;
+      pending.delete(data.requestId);
+      chatFrame.contentWindow.postMessage(data, location.origin);
+      setStatus(data.ok ? "اتصال MEXO ↔ NAWAH يعمل." : "المحرك رفض الطلب: " + (data.error || "unknown"), data.ok ? "ok" : "bad");
+    }
+  });
+})();
+</script>
+</body>
+</html>

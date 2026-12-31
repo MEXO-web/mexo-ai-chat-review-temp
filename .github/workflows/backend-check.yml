@@ -1,0 +1,158 @@
+name: backend-check
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-check.yml"
+      - "index.html"
+      - "runtime-config.js"
+      - "app.js"
+      - "mock-backend.js"
+      - "styles.css"
+      - "build.mjs"
+      - "studio.html"
+      - "departments.json"
+      - "faces.json"
+  workflow_dispatch:
+jobs:
+  api-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build and verify the static frontend
+        run: |
+          node build.mjs
+          test -s dist/index.html
+          test -s dist/studio.html
+          test -s dist/runtime-config.js
+          ! grep -Fq './src/' dist/index.html
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch pinned central brain
+        run: |
+          git clone https://github.com/MEXO-web/ENGINEERING-BRAIN-100K.git /tmp/engineering-brain
+          git -C /tmp/engineering-brain checkout ed4281d964f0eea87bd3087ee1f1ddba2cdc797e
+      - name: Fetch the official MEXO brain rules
+        run: |
+          git clone https://github.com/MEXO-web/brain.git /tmp/mexo-brain-context
+          git -C /tmp/mexo-brain-context checkout 8a1fe851c751c765e1c7c3ccd212d4f6dd9bc4ac
+      - name: Compile backend and both brain sources
+        env:
+          PYTHONPATH: /tmp/engineering-brain:backend
+          MEXO_BRAIN_CONTEXT_DIR: /tmp/mexo-brain-context
+          MEXO_BRAIN_CONTEXT_COMMIT: 8a1fe851c751c765e1c7c3ccd212d4f6dd9bc4ac
+        run: |
+          python -m compileall -q backend /tmp/engineering-brain/brain
+          python - <<'PY'
+          from brain_context import build_brain_context
+          context = build_brain_context("عايز أعمل لعبة عالم مفتوح")
+          assert "عقل أحمد" in context
+          assert "مهندس عالم مفتوح" in context
+          print("official MEXO brain context: loaded")
+          PY
+      - name: Run backend API integration tests
+        env:
+          PYTHONPATH: /tmp/engineering-brain:backend
+          MEXO_BRAIN_CONTEXT_DIR: /tmp/mexo-brain-context
+          MEXO_BRAIN_CONTEXT_COMMIT: 8a1fe851c751c765e1c7c3ccd212d4f6dd9bc4ac
+        run: python -m unittest discover -s backend/tests -v
+      - name: Start API and smoke-test auth/model gates
+        env:
+          PYTHONPATH: /tmp/engineering-brain:backend
+          MEXO_BRAIN_CONTEXT_DIR: /tmp/mexo-brain-context
+          MEXO_BRAIN_CONTEXT_COMMIT: 8a1fe851c751c765e1c7c3ccd212d4f6dd9bc4ac
+          MEXO_DATA_DIR: /tmp/mexo-test-data
+          PORT: "8765"
+          MEXO_ACCESS_TOKEN: "ci-test-token"
+          # The server only emits Access-Control-Allow-Origin when this is set,
+          # and the CORS assertion below checks for exactly this origin.
+          MEXO_ALLOWED_ORIGIN: https://mexo-ai-chat.surge.sh
+        run: |
+          python backend/server.py >/tmp/mexo-api.log 2>&1 &
+          echo $! >/tmp/mexo-api.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/api/health >/tmp/health.json; then break; fi
+            sleep 1
+          done
+          python - <<'PY'
+          import json, urllib.request
+          preflight=urllib.request.Request(
+              "http://127.0.0.1:8765/api/chat",
+              method="OPTIONS",
+              headers={
+                  "Origin":"https://mexo-ai-chat.surge.sh",
+                  "Access-Control-Request-Method":"POST",
+                  "Access-Control-Request-Headers":"authorization,content-type,x-mexo-device-id,x-mexo-device-secret",
+              },
+          )
+          cors=urllib.request.urlopen(preflight)
+          allowed={x.strip().lower() for x in cors.headers.get("Access-Control-Allow-Headers","").split(",")}
+          assert cors.code == 204, cors.code
+          assert "x-mexo-device-id" in allowed and "x-mexo-device-secret" in allowed, allowed
+          assert cors.headers.get_all("Access-Control-Allow-Origin") == ["https://mexo-ai-chat.surge.sh"], cors.headers
+          print("CORS preflight: PASS (device ID and single allowed origin)")
+          health=json.load(open("/tmp/health.json"))
+          assert health["backend"] == "brain", health
+          assert health["central_brain_connected"] is True, health
+          assert health["department_execution_connected"] is False, health
+          assert health["university_agent_runtime_connected"] is True, health
+          assert health["university_agents_available"] == 3, health
+          assert health["university_agent_mode"] == "specialist_llm_analysis", health
+          assert health["university_agent_execution"] is False, health
+          assert health["device_workspace_isolation"] == "per_browser_profile", health
+          assert health["cross_device_sync"] is False, health
+          assert health["departments"] == 12, health
+          assert health["device_proof_required"] is True, health
+          assert health["storage_writable"] is True and health["uploads_writable"] is True, health
+          def post(path, body, device="d_"+"c"*32, secret="c"*64, token=True):
+              headers={"Content-Type":"application/json"}
+              if token:
+                  headers["Authorization"]="Bearer ci-test-token"
+                  headers["X-MEXO-Device-ID"]=device
+                  headers["X-MEXO-Device-Secret"]=secret
+              req=urllib.request.Request("http://127.0.0.1:8765"+path,
+                  data=json.dumps(body).encode(), headers=headers)
+              try:
+                  return urllib.request.urlopen(req)
+              except urllib.error.HTTPError as exc:
+                  return exc
+          import urllib.error
+          unauth=post("/api/chat", {"message":"test"}, token=False)
+          assert unauth.code == 401, (unauth.code, unauth.read().decode())
+          device_c="d_"+"c"*32
+          device_a="d_"+"a"*32
+          device_b="d_"+"b"*32
+          for device,secret in [(device_c,"c"*64),(device_a,"a"*64),(device_b,"b"*64)]:
+              registered=post("/api/device/register", {"device_secret":secret}, device=device, secret=secret)
+              assert registered.code == 200, (registered.code, registered.read().decode())
+          response=post("/api/chat", {"message":"عايز أعمل لعبة رعب في Unity"})
+          payload=json.load(response)
+          assert response.code == 503, (response.code, payload)
+          assert payload["error"]["code"] == "llm_not_configured", payload
+          print("health:", health)
+          print("auth gate: 401")
+          print("missing model gate: 503 llm_not_configured (no fake answer returned)")
+          import sqlite3
+          db=sqlite3.connect("/tmp/mexo-test-data/mexo.sqlite3")
+          db.execute("INSERT INTO conversations (id,title,created_at,updated_at,last_department,owner_id) VALUES (?,?,?,?,?,?)",
+              ("c_phone_a","Phone A","now","now",None,"d_"+"a"*32))
+          db.execute("INSERT INTO conversations (id,title,created_at,updated_at,last_department,owner_id) VALUES (?,?,?,?,?,?)",
+              ("c_phone_b","Phone B","now","now",None,"d_"+"b"*32))
+          db.commit()
+          def get_conversations(device,secret):
+              req=urllib.request.Request("http://127.0.0.1:8765/api/conversations",
+                  headers={"Authorization":"Bearer ci-test-token","X-MEXO-Device-ID":device,
+                           "X-MEXO-Device-Secret":secret})
+              return json.load(urllib.request.urlopen(req))["conversations"]
+          a_ids={x["id"] for x in get_conversations(device_a,"a"*64)}
+          b_ids={x["id"] for x in get_conversations(device_b,"b"*64)}
+          assert a_ids == {"c_phone_a"}, a_ids
+          assert b_ids == {"c_phone_b"}, b_ids
+          print("device isolation: PASS (two devices see only their own conversations)")
+          PY
+          kill "$(cat /tmp/mexo-api.pid)"

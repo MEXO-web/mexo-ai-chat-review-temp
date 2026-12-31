@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.surge/
+.DS_Store
+*.log

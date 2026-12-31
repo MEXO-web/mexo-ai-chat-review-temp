@@ -1,0 +1,570 @@
+{
+  "version": "1.0",
+  "status": "curriculum_framework",
+  "note_ar": "خريطة تخصصات ومخرجات تعلم ومختبرات عملية. ليست ادعاءً بأن كل محاضرة أو مرجع علمي قد أُضيف بالفعل؛ يجب بناء محتوى الدروس والمراجع وتحديثها والتحقق منها على مراحل.",
+  "universities": {
+    "game_development": {
+      "name_ar": "جامعة تطوير وصناعة الألعاب",
+      "tracks": [
+        {
+          "name": "أساسيات صناعة الألعاب",
+          "courses": [
+            "مبادئ تصميم الألعاب",
+            "تحليل الأنواع وأنماط اللعب",
+            "ميكانيكيات اللعب والأنظمة",
+            "التوازن والاقتصاد داخل اللعبة",
+            "كتابة وثائق GDD",
+            "النماذج الأولية واختبار الفرضيات"
+          ],
+          "labs": [
+            "تحليل لعبة منشورة",
+            "نموذج لعب قابل للتجربة"
+          ],
+          "outcomes": [
+            "صياغة حلقة لعب واضحة",
+            "تحويل الفكرة إلى متطلبات قابلة للاختبار"
+          ]
+        },
+        {
+          "name": "تصميم العوالم والمراحل",
+          "courses": [
+            "Level Design",
+            "World Building",
+            "Environmental Storytelling",
+            "الملاحة والإرشاد البصري",
+            "تصميم المهمات والتقدم",
+            "Co-op وMultiplayer Level Design"
+          ],
+          "labs": [
+            "مستوى Graybox",
+            "مهمة كاملة مع مسارات بديلة"
+          ],
+          "outcomes": [
+            "خريطة مراحل قابلة للقياس",
+            "تدفق لعب واختبارات صعوبة"
+          ]
+        },
+        {
+          "name": "الفن ثلاثي الأبعاد",
+          "courses": [
+            "الرسم والمنظور والتكوين",
+            "النحت الرقمي",
+            "Hard Surface Modeling",
+            "Organic Modeling",
+            "Retopology",
+            "UV Mapping",
+            "PBR Materials",
+            "Texturing",
+            "Lighting",
+            "Rendering"
+          ],
+          "labs": [
+            "أصل ثلاثي الأبعاد جاهز للمحرك",
+            "مشهد بإضاءة وخامات PBR"
+          ],
+          "outcomes": [
+            "أصول محسنة بميزانية مضلعات وخامات محددة"
+          ]
+        },
+        {
+          "name": "Blender والإنتاج الفني",
+          "courses": [
+            "Blender Modeling",
+            "Geometry Nodes",
+            "Modifiers وProcedural Workflows",
+            "Sculpting",
+            "UV وTexture Baking",
+            "Rigging",
+            "Animation",
+            "Simulation",
+            "Asset Organization",
+            "Python Automation in Blender"
+          ],
+          "labs": [
+            "أداة Blender مؤتمتة",
+            "حزمة أصول موثقة"
+          ],
+          "outcomes": [
+            "إنشاء وتعديل وفحص ملفات Blender دون ادعاء تنفيذ غير مثبت"
+          ]
+        },
+        {
+          "name": "محركات الألعاب",
+          "courses": [
+            "Unity Editor وScenes",
+            "Unity C# وComponent Architecture",
+            "Unreal Engine وBlueprints",
+            "Unreal C++",
+            "Input وCamera",
+            "Physics وCollision",
+            "Animation State Machines",
+            "UI وUX داخل اللعبة",
+            "Save Systems",
+            "Build وPackaging"
+          ],
+          "labs": [
+            "Vertical Slice",
+            "نظام لعب متكامل داخل محرك"
+          ],
+          "outcomes": [
+            "مشروع قابل للبناء مع اختبارات قبول"
+          ]
+        },
+        {
+          "name": "البرمجة والذكاء الاصطناعي",
+          "courses": [
+            "Game Programming Patterns",
+            "Data Structures for Games",
+            "Gameplay Ability Systems",
+            "Finite State Machines",
+            "Behavior Trees",
+            "Navigation وPathfinding",
+            "Utility AI",
+            "Procedural Generation",
+            "NPC Perception",
+            "Deterministic Simulation"
+          ],
+          "labs": [
+            "سلوك NPC",
+            "نظام توليد مراحل إجرائي"
+          ],
+          "outcomes": [
+            "سلوكيات قابلة للتكرار والاختبار"
+          ]
+        },
+        {
+          "name": "الأنيميشن والصوت",
+          "courses": [
+            "Character Animation",
+            "Motion Capture",
+            "Facial Animation",
+            "Inverse Kinematics",
+            "Animation Retargeting",
+            "Sound Design",
+            "Adaptive Music",
+            "Spatial Audio",
+            "Voice Pipeline"
+          ],
+          "labs": [
+            "شخصية متحركة",
+            "مشهد صوتي تفاعلي"
+          ],
+          "outcomes": [
+            "حركة وصوت متزامنان مع حالة اللعب"
+          ]
+        },
+        {
+          "name": "الشبكات والأداء",
+          "courses": [
+            "Client Server Architecture",
+            "Replication",
+            "Lag Compensation",
+            "Matchmaking",
+            "Dedicated Servers",
+            "Profiling",
+            "CPU/GPU Optimization",
+            "Memory Budgets",
+            "LOD وStreaming",
+            "Cross Platform Builds"
+          ],
+          "labs": [
+            "جلسة Multiplayer",
+            "تقرير Profiling وتحسين"
+          ],
+          "outcomes": [
+            "أداء موثق على أجهزة مستهدفة"
+          ]
+        },
+        {
+          "name": "الإنتاج والجودة",
+          "courses": [
+            "Game QA",
+            "Test Planning",
+            "Automation Testing",
+            "Compatibility Testing",
+            "Accessibility",
+            "Localization",
+            "Version Control",
+            "CI/CD for Games",
+            "Release Management",
+            "Live Operations"
+          ],
+          "labs": [
+            "خطة اختبار إصدار",
+            "Pipeline بناء آلي"
+          ],
+          "outcomes": [
+            "إصدار قابل للتكرار مع تقارير أعطال"
+          ]
+        }
+      ]
+    },
+    "software_engineering": {
+      "name_ar": "جامعة هندسة وتطوير البرمجيات",
+      "tracks": [
+        {
+          "name": "علوم الحاسب والأساسيات",
+          "courses": [
+            "البرمجة التأسيسية",
+            "هياكل البيانات",
+            "الخوارزميات",
+            "تحليل التعقيد",
+            "الرياضيات المتقطعة",
+            "منطق الحاسوب",
+            "مبادئ نظم التشغيل"
+          ],
+          "labs": [
+            "حلول خوارزمية مع قياس الأداء"
+          ],
+          "outcomes": [
+            "اختيار بنية بيانات وخوارزمية مناسبة بالدليل"
+          ]
+        },
+        {
+          "name": "لغات البرمجة وهندسة الكود",
+          "courses": [
+            "Python",
+            "JavaScript وTypeScript",
+            "Java أو C#",
+            "C وC++",
+            "Rust fundamentals",
+            "OOP",
+            "Functional Programming",
+            "Concurrency",
+            "Memory Management",
+            "Code Quality"
+          ],
+          "labs": [
+            "تطبيق متعدد الطبقات",
+            "مراجعة وتحسين قاعدة كود"
+          ],
+          "outcomes": [
+            "كود قابل للصيانة والاختبار"
+          ]
+        },
+        {
+          "name": "هندسة المتطلبات والمعمارية",
+          "courses": [
+            "Requirements Engineering",
+            "Domain Modeling",
+            "UML",
+            "Clean Architecture",
+            "Design Patterns",
+            "DDD",
+            "Microservices",
+            "Event Driven Architecture",
+            "API Design",
+            "Architecture Decision Records"
+          ],
+          "labs": [
+            "تصميم معماري موثق",
+            "تحليل trade-offs"
+          ],
+          "outcomes": [
+            "قرارات معمارية قابلة للمراجعة"
+          ]
+        },
+        {
+          "name": "تطوير الويب والتطبيقات",
+          "courses": [
+            "HTML وCSS",
+            "Frontend Frameworks",
+            "Backend APIs",
+            "Authentication",
+            "Authorization",
+            "State Management",
+            "Mobile Development",
+            "Accessibility",
+            "Internationalization",
+            "Performance"
+          ],
+          "labs": [
+            "تطبيق Full Stack",
+            "تطبيق متعدد الأجهزة"
+          ],
+          "outcomes": [
+            "تطبيق آمن ومتجاوب"
+          ]
+        },
+        {
+          "name": "البيانات وقواعد البيانات",
+          "courses": [
+            "SQL",
+            "Relational Modeling",
+            "PostgreSQL",
+            "SQLite",
+            "NoSQL",
+            "Indexing",
+            "Query Optimization",
+            "Transactions",
+            "Data Warehousing",
+            "Migrations وBackups"
+          ],
+          "labs": [
+            "تصميم قاعدة بيانات",
+            "تحسين استعلامات"
+          ],
+          "outcomes": [
+            "سلامة بيانات وأداء قابلان للقياس"
+          ]
+        },
+        {
+          "name": "الشبكات والأنظمة والسحابة",
+          "courses": [
+            "TCP/IP وDNS وHTTP",
+            "Linux Administration",
+            "Processes وThreads",
+            "Containers",
+            "Docker",
+            "Cloud Fundamentals",
+            "Infrastructure as Code",
+            "Reverse Proxies",
+            "Observability"
+          ],
+          "labs": [
+            "خدمة موزعة",
+            "بيئة نشر قابلة لإعادة الإنشاء"
+          ],
+          "outcomes": [
+            "تشغيل ومراقبة خدمة موثوقة"
+          ]
+        },
+        {
+          "name": "الاختبار والاعتمادية",
+          "courses": [
+            "Unit Testing",
+            "Integration Testing",
+            "Contract Testing",
+            "End to End Testing",
+            "Property Based Testing",
+            "Load Testing",
+            "Fault Injection",
+            "Debugging",
+            "Logging وTracing",
+            "Reliability Engineering"
+          ],
+          "labs": [
+            "هرم اختبارات",
+            "تحليل حادثة عطل"
+          ],
+          "outcomes": [
+            "بوابات جودة تمنع تراجع الوظائف"
+          ]
+        },
+        {
+          "name": "الأمن وDevOps",
+          "courses": [
+            "Secure Coding",
+            "Threat Modeling",
+            "Secrets Management",
+            "CI/CD",
+            "Git Workflows",
+            "Release Engineering",
+            "Supply Chain Security",
+            "Dependency Management",
+            "Backup وRecovery",
+            "Incident Response"
+          ],
+          "labs": [
+            "Pipeline مؤمن",
+            "تمرين استعادة خدمة"
+          ],
+          "outcomes": [
+            "إصدار آمن وقابل للتراجع"
+          ]
+        }
+      ]
+    },
+    "cybersecurity": {
+      "name_ar": "جامعة الأمن السيبراني",
+      "tracks": [
+        {
+          "name": "الأساسيات والشبكات",
+          "courses": [
+            "مبادئ الأمن السيبراني",
+            "TCP/IP",
+            "DNS وHTTP وTLS",
+            "Routing وFirewalls",
+            "Linux وWindows Fundamentals",
+            "Virtualization",
+            "Cloud Fundamentals",
+            "Security Governance"
+          ],
+          "labs": [
+            "مختبر شبكة معزول",
+            "تحليل حركة مرور تجريبية"
+          ],
+          "outcomes": [
+            "فهم سطح الهجوم وحدود الثقة"
+          ]
+        },
+        {
+          "name": "الدفاع وتقوية الأنظمة",
+          "courses": [
+            "System Hardening",
+            "Identity وAccess Management",
+            "MFA",
+            "Endpoint Security",
+            "Network Segmentation",
+            "Patch Management",
+            "Secure Configuration",
+            "Backup Strategy",
+            "Zero Trust Concepts"
+          ],
+          "labs": [
+            "خط أساس تقوية",
+            "تدقيق إعدادات مصرح به"
+          ],
+          "outcomes": [
+            "خطة معالجة قابلة للتحقق"
+          ]
+        },
+        {
+          "name": "أمن التطبيقات",
+          "courses": [
+            "OWASP Top 10",
+            "Secure SDLC",
+            "Code Review",
+            "SAST وDAST Concepts",
+            "Dependency Scanning",
+            "API Security",
+            "Authentication Flaws",
+            "Authorization Testing",
+            "Secrets Handling",
+            "Container Security"
+          ],
+          "labs": [
+            "مراجعة تطبيق تدريبي",
+            "إصلاح ثغرات في بيئة مختبر"
+          ],
+          "outcomes": [
+            "تقرير ثغرات وإصلاحات واختبارات إعادة تحقق"
+          ]
+        },
+        {
+          "name": "إدارة الثغرات والاختبار المصرح",
+          "courses": [
+            "Asset Inventory",
+            "Vulnerability Management",
+            "CVSS وRisk Rating",
+            "Rules of Engagement",
+            "Scope Definition",
+            "Safe Validation",
+            "Evidence Collection",
+            "Remediation Tracking"
+          ],
+          "labs": [
+            "تقييم مختبر مصرح",
+            "خطة معالجة حسب المخاطر"
+          ],
+          "outcomes": [
+            "نتائج محددة النطاق دون استهداف غير مصرح"
+          ]
+        },
+        {
+          "name": "المراقبة والاستجابة للحوادث",
+          "courses": [
+            "Security Logging",
+            "SIEM Concepts",
+            "Detection Engineering",
+            "Alert Triage",
+            "Incident Handling",
+            "Threat Hunting",
+            "Endpoint Telemetry",
+            "Network Detection",
+            "Playbooks",
+            "Post Incident Review"
+          ],
+          "labs": [
+            "تحليل سجلات اصطناعية",
+            "تمرين استجابة لحادث"
+          ],
+          "outcomes": [
+            "خط زمني وأدلة وتوصيات احتواء"
+          ]
+        },
+        {
+          "name": "التحليل الجنائي الرقمي",
+          "courses": [
+            "Evidence Preservation",
+            "Chain of Custody",
+            "Disk Forensics",
+            "Memory Forensics Concepts",
+            "Log Analysis",
+            "Timeline Reconstruction",
+            "Malware Triage Safely",
+            "Reporting"
+          ],
+          "labs": [
+            "تحليل صورة قرص تدريبية",
+            "تقرير أدلة"
+          ],
+          "outcomes": [
+            "استنتاجات قابلة للتدقيق مع توضيح القيود"
+          ]
+        },
+        {
+          "name": "التشفير والهوية والخصوصية",
+          "courses": [
+            "Cryptographic Primitives",
+            "Public Key Infrastructure",
+            "Key Management",
+            "Hashing وSignatures",
+            "TLS",
+            "Password Storage",
+            "Privacy Engineering",
+            "Data Protection"
+          ],
+          "labs": [
+            "تصميم دورة حياة مفاتيح",
+            "مراجعة إعدادات TLS"
+          ],
+          "outcomes": [
+            "اختيار تشفير سليم وإدارة مفاتيح آمنة"
+          ]
+        },
+        {
+          "name": "الحوكمة والمخاطر والامتثال",
+          "courses": [
+            "Risk Assessment",
+            "Security Policies",
+            "Asset Classification",
+            "Third Party Risk",
+            "Business Continuity",
+            "Disaster Recovery",
+            "Audit Evidence",
+            "Security Awareness",
+            "Legal Authorization"
+          ],
+          "labs": [
+            "سجل مخاطر",
+            "خطة استمرارية أعمال"
+          ],
+          "outcomes": [
+            "برنامج أمني قابل للقياس والتدقيق"
+          ]
+        },
+        {
+          "name": "أمن السحابة والبنية التحتية",
+          "courses": [
+            "Cloud IAM",
+            "Cloud Network Security",
+            "Storage Security",
+            "Kubernetes Security",
+            "Infrastructure as Code Review",
+            "Secrets وKey Vaults",
+            "Cloud Logging",
+            "Container Runtime Security"
+          ],
+          "labs": [
+            "مراجعة بيئة سحابية تدريبية",
+            "تقرير إعدادات سحابية"
+          ],
+          "outcomes": [
+            "تقليل مخاطر الإعدادات الخاطئة"
+          ]
+        }
+      ]
+    }
+  }
+}
